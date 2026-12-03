@@ -48,6 +48,10 @@ public class VehiculeService {
         vehicule.setImmatriculation(request.immatriculation());
         return versResponse(repository.save(vehicule));
     }
+    @Transactional 
+    public void supprimer(Long id) {
+        repository.delete(trouverEntite(id));
+    }
 
     private Vehicule trouverEntite(Long id) {
         return repository.findById(id).orElseThrow(() ->

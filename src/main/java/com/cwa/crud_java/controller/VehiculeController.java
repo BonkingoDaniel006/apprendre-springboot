@@ -15,6 +15,9 @@ import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 @RestController
 @RequestMapping("/api/vehicules")
@@ -48,5 +51,11 @@ public class VehiculeController {
         @Valid @RequestBody VehiculeRequest request
     ) {
         return service.modifier(id, request);
+    }
+
+    @DeleteMapping ("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void supprimer (@PathVariable Long id) {
+        service.supprimer(id);
     }
 }
