@@ -11,5 +11,9 @@ public class AcceuilController {
         return Map.of("message", "Bienvenue dans l'api de gestion des vehicules");
     }
 
+    @GetMapping("/hello")
+    public Map<String, String> hello() {
+        return Map.of("message", "Hello, world!");
+    }
 
 }
