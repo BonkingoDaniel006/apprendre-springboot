@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
@@ -40,5 +41,12 @@ public class VehiculeController {
     @GetMapping("/{id}")
     public VehiculeResponse trouver(@PathVariable Long id) {
         return service.trouver(id);
+    }
+    @PutMapping("/{id}")
+    public VehiculeResponse modifier(
+        @PathVariable Long id,
+        @Valid @RequestBody VehiculeRequest request
+    ) {
+        return service.modifier(id, request);
     }
 }

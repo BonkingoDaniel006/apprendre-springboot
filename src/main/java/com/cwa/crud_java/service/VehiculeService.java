@@ -38,6 +38,16 @@ public class VehiculeService {
     public VehiculeResponse trouver(Long id) {
         return versResponse(trouverEntite(id));
     }
+    @Transactional 
+    public VehiculeResponse modifier(Long id, VehiculeRequest request) {
+        Vehicule vehicule = trouverEntite(id);
+        verifierImmatriculationDisponible(request.immatriculation(), id);
+        vehicule.setMarque(request.marque());
+        vehicule.setModele(request.modele());
+        vehicule.setAnnee(request.annee());
+        vehicule.setImmatriculation(request.immatriculation());
+        return versResponse(repository.save(vehicule));
+    }
 
     private Vehicule trouverEntite(Long id) {
         return repository.findById(id).orElseThrow(() ->
