@@ -6,6 +6,9 @@ import com.cwa.crud_java.repository.VehiculeRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import com.cwa.crud_java.dto.VehiculeRequest;
+import org.springframework.transaction.annotation.Transactional;
+
 
 @Service
 public class VehiculeService {
@@ -13,6 +16,15 @@ public class VehiculeService {
 
     public VehiculeService(VehiculeRepository repository) {
         this.repository = repository;
+    }
+
+    @Transactional 
+    public VehiculeResponse creer(VehiculeRequest request) {
+        verifierImmatriculationDisponible(request.immatriculation(), null);
+        Vehicule vehicule = new Vehicule(request.marque(), request.modele(), request.annee(), request.immatriculation()
+    );
+    return versResponse(repository.save(vehicule));
+
     }
 
     private Vehicule trouverEntite(Long id) {
