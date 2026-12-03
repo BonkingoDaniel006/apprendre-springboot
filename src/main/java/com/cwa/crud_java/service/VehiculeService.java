@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import com.cwa.crud_java.dto.VehiculeRequest;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 
 @Service
@@ -17,7 +18,7 @@ public class VehiculeService {
     public VehiculeService(VehiculeRepository repository) {
         this.repository = repository;
     }
-
+//create
     @Transactional 
     public VehiculeResponse creer(VehiculeRequest request) {
         verifierImmatriculationDisponible(request.immatriculation(), null);
@@ -25,6 +26,17 @@ public class VehiculeService {
     );
     return versResponse(repository.save(vehicule));
 
+    }
+    //read
+    @Transactional (readOnly = true)
+    public List<VehiculeResponse> Lister() {
+        return repository.findAll().stream()
+            .map(this::versResponse)
+            .toList();
+    }
+    @Transactional (readOnly = true)
+    public VehiculeResponse trouver(Long id) {
+        return versResponse(trouverEntite(id));
     }
 
     private Vehicule trouverEntite(Long id) {
