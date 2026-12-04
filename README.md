@@ -36,7 +36,7 @@ Les sources Java se trouvent dans `src/main/java/com/cwa/crud_java/` :
 | `repository/` | Accès aux données avec Spring Data JPA |
 | `entity/` | Entité persistée en base |
 | `dto/` | Objets d’entrée et de sortie de l’API |
-| `config/CorsConfig.java` | Autorise l’origine front-end configurée à appeler `/api/**` |
+| `auth/CorsConfig.java` | Configure le CORS avec l’origine front-end et les cookies de session |
 | `src/main/resources/application.properties` | Configuration Spring et connexion à la base |
 | `src/test/` | Tests du projet |
 
@@ -84,7 +84,21 @@ Depuis la racine du dépôt :
 
 Sous Windows, utilisez `mvnw.cmd spring-boot:run`.
 
-L’API écoute par défaut sur `http://localhost:8080`. L’endpoint `/` retourne un message de bienvenue au format JSON ; les opérations de gestion sont disponibles sous `/api/vehicules`.
+L’API écoute par défaut sur `http://localhost:8080`. L’endpoint `/` retourne un message de bienvenue au format JSON. Les opérations de gestion sont disponibles sous `/api/vehicules` et nécessitent une session authentifiée.
+
+## Authentification
+
+L’application utilise une session Spring Security avec cookie, et non un token JWT. Les routes de gestion des véhicules et `/api/auth/me` nécessitent une connexion.
+
+| Méthode | URL | Fonction |
+| --- | --- | --- |
+| `GET` | `/api/auth/csrf` | Préparer le cookie CSRF |
+| `POST` | `/api/auth/register` | Créer un compte avec `email` et un mot de passe de 12 à 72 caractères |
+| `POST` | `/api/auth/login` | Ouvrir une session avec les champs de formulaire `username` (adresse email) et `password` |
+| `GET` | `/api/auth/me` | Obtenir l’adresse email de l’utilisateur connecté |
+| `POST` | `/api/auth/logout` | Fermer la session |
+
+Les appels du front doivent conserver les cookies de session et inclure le jeton CSRF dans l’en-tête `X-XSRF-TOKEN` pour les requêtes qui modifient des données.
 
 ## API des véhicules
 
@@ -96,7 +110,7 @@ L’API écoute par défaut sur `http://localhost:8080`. L’endpoint `/` retour
 | `PUT` | `/api/vehicules/{id}` | Modifier un véhicule |
 | `DELETE` | `/api/vehicules/{id}` | Supprimer un véhicule |
 
-Exemple de création :
+Exemple de création (à exécuter avec une session authentifiée et le cookie/jeton CSRF requis) :
 
 ```bash
 curl -X POST http://localhost:8080/api/vehicules \
@@ -115,7 +129,7 @@ Les champs requis sont `marque` et `modele` (80 caractères maximum), `annee` (e
 
 ## CORS et front-end
 
-La configuration actuelle autorise `https://parc-automobile.onrender.com` à appeler les routes `/api/**` avec les méthodes `GET`, `POST`, `PUT`, `DELETE` et `OPTIONS`. Si l’origine du front-end change, adaptez `CorsConfig.java`. Après un changement de configuration, redéployez l’API pour l’appliquer au serveur distant.
+Seule l’origine `https://parc-automobile.onrender.com` est autorisée par `auth/CorsConfig.java` pour les routes `/api/**`. Cette origine est fixée dans le code ; le front local sur une autre origine ne pourra donc pas appeler l’API depuis un navigateur. Après un changement CORS, redéployez l’API pour l’appliquer au serveur distant.
 
 ## Tests et empaquetage
 
