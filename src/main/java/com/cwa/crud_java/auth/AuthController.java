@@ -22,9 +22,8 @@ public class AuthController {
     }
 
     @GetMapping("/csrf")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void prepareCsrf(CsrfToken csrfToken) {
-        csrfToken.getToken();
+    public CsrfResponse prepareCsrf(CsrfToken csrfToken) {
+        return new CsrfResponse(csrfToken.getToken());
     }
 
     @PostMapping("/register")
@@ -39,4 +38,5 @@ public class AuthController {
     }
 
     public record AccountResponse(String email) {}
+    public record CsrfResponse(String token) {}
 }

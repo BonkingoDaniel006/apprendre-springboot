@@ -92,13 +92,13 @@ L’application utilise une session Spring Security avec cookie, et non un token
 
 | Méthode | URL | Fonction |
 | --- | --- | --- |
-| `GET` | `/api/auth/csrf` | Préparer le cookie CSRF |
+| `GET` | `/api/auth/csrf` | Obtenir le jeton CSRF (JSON `{ "token": "..." }`) et préparer le cookie |
 | `POST` | `/api/auth/register` | Créer un compte avec `email` et un mot de passe de 12 à 72 caractères |
 | `POST` | `/api/auth/login` | Ouvrir une session avec les champs de formulaire `username` (adresse email) et `password` |
 | `GET` | `/api/auth/me` | Obtenir l’adresse email de l’utilisateur connecté |
 | `POST` | `/api/auth/logout` | Fermer la session |
 
-Les appels du front doivent conserver les cookies de session et inclure le jeton CSRF dans l’en-tête `X-XSRF-TOKEN` pour les requêtes qui modifient des données.
+Les appels du front doivent conserver les cookies de session et inclure le jeton CSRF dans l’en-tête `X-XSRF-TOKEN` pour les requêtes qui modifient des données. Comme l’API et le front sont sur des sous-domaines différents, le navigateur ne permet pas au JavaScript du front de lire directement le cookie CSRF de l’API : récupérez le jeton dans le JSON renvoyé par `/api/auth/csrf`.
 
 ## API des véhicules
 
