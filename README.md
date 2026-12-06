@@ -65,6 +65,8 @@ La configuration par défaut est définie dans `src/main/resources/application.p
 
 Les valeurs peuvent être remplacées avec les variables `DB_URL`, `DB_USER`, `DB_PASSWORD` et `PORT`. Un fichier `.env` local à la racine est également importé s’il existe ; il est ignoré par Git. Ne publiez jamais de mot de passe ou d’autre secret dans le dépôt.
 
+Les cookies de session et CSRF utilisent par défaut `SameSite=None` et `Secure=true`, ce qui est requis pour les appels depuis le front déployé. Pour du développement local sur un environnement qui ne prend pas en charge les cookies `Secure` sur localhost, définissez `SESSION_COOKIE_SECURE=false` et `SESSION_COOKIE_SAME_SITE=Lax` dans `.env`.
+
 Exemple de fichier `.env` local à adapter à votre environnement :
 
 ```properties
@@ -129,7 +131,7 @@ Les champs requis sont `marque` et `modele` (80 caractères maximum), `annee` (e
 
 ## CORS et front-end
 
-Seule l’origine `https://parc-automobile.onrender.com` est autorisée par `auth/CorsConfig.java` pour les routes `/api/**`. Cette origine est fixée dans le code ; le front local sur une autre origine ne pourra donc pas appeler l’API depuis un navigateur. Après un changement CORS, redéployez l’API pour l’appliquer au serveur distant.
+L’origine `https://parc-automobile.onrender.com` et les origines locales `http://localhost:3000` et `http://localhost:5173` sont autorisées par `auth/CorsConfig.java` pour les routes `/api/**`. Les propriétés des cookies de session peuvent être remplacées par `SERVER_SERVLET_SESSION_COOKIE_SAME_SITE`, `SERVER_SERVLET_SESSION_COOKIE_SECURE` et `SERVER_SERVLET_SESSION_COOKIE_HTTP_ONLY`. Sur Render, utilisez `None`, `true` et `true` respectivement; `SPRING_PROFILES_ACTIVE=prod` active également les paramètres du profil de production. Vérifiez dans les logs de démarrage le profil actif et inspectez les en-têtes `Set-Cookie` de `GET /api/auth/csrf` après redéploiement.
 
 ## Tests et empaquetage
 

@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -28,14 +30,19 @@ class CrudJavaApplicationTests {
 
 	@Test
 	void csrfEndpointReturnsTokenForCrossOriginFrontend() throws Exception {
-		mockMvc.perform(get("/api/auth/csrf")
+		MvcResult result = mockMvc.perform(get("/api/auth/csrf")
 				.header("Origin", "https://parc-automobile.onrender.com"))
 			.andExpect(status().isOk())
 			.andExpect(header().string("Access-Control-Allow-Origin",
 				"https://parc-automobile.onrender.com"))
 			.andExpect(header().string("Access-Control-Allow-Credentials", "true"))
 			.andExpect(cookie().exists("XSRF-TOKEN"))
-			.andExpect(jsonPath("$.token").isNotEmpty());
+			.andExpect(jsonPath("$.token").isNotEmpty())
+			.andReturn();
+
+		Cookie csrfCookie = result.getResponse().getCookie("XSRF-TOKEN");
+		assertEquals("None", csrfCookie.getAttribute("SameSite"));
+		assertTrue(csrfCookie.getSecure());
 	}
 
 	@Test
