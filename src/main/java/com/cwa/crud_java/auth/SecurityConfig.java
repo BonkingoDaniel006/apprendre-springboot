@@ -17,10 +17,10 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-    @Value("${server.servlet.session.cookie.same-site:lax}")
+    @Value("${server.servlet.session.cookie.same-site:None}")
     private String csrfCookieSameSite;
 
-    @Value("${server.servlet.session.cookie.secure:false}")
+    @Value("${server.servlet.session.cookie.secure:true}")
     private boolean csrfCookieSecure;
 
     @Bean
